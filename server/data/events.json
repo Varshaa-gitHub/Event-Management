@@ -1,0 +1,79 @@
+[
+  {
+    "id": "1",
+    "title": "Annual Hackathon 2025",
+    "type": "Hackathon",
+    "description": "A 48-hour coding marathon where teams build innovative software solutions. Prizes, mentorship, and networking included. Focus areas: AI, web3, and developer tools.",
+    "date": "Feb 15–17, 2025",
+    "time": "9:00 AM – 9:00 PM",
+    "venue": "Tech Park, Building A",
+    "mode": "In-person",
+    "banner": "https://placehold.co/1200x400/7c3aed/fff?text=Hackathon+2025"
+  },
+  {
+    "id": "2",
+    "title": "React & Next.js Workshop",
+    "type": "Workshop",
+    "description": "Hands-on workshop covering React 18, Next.js 14, and modern frontend patterns. Bring your laptop and build a full-stack app from scratch.",
+    "date": "Mar 2, 2025",
+    "time": "2:00 PM – 6:00 PM",
+    "venue": "Online",
+    "mode": "Online",
+    "banner": "https://placehold.co/1200x400/10b981/fff?text=React+Workshop"
+  },
+  {
+    "id": "3",
+    "title": "System Design Deep Dive",
+    "type": "Tech Talk",
+    "description": "Senior engineers share practical tips for designing scalable systems. Topics: APIs, databases, caching, and distributed systems.",
+    "date": "Mar 10, 2025",
+    "time": "5:00 PM – 7:00 PM",
+    "venue": "Auditorium, Main Campus",
+    "mode": "In-person",
+    "banner": "https://placehold.co/1200x400/f59e0b/fff?text=System+Design"
+  },
+  {
+    "id": "4",
+    "title": "DevOps & CI/CD Workshop",
+    "type": "Workshop",
+    "description": "Learn Docker, GitHub Actions, and deployment strategies. Deploy a sample app to a cloud provider by the end of the session.",
+    "date": "Mar 20, 2025",
+    "time": "10:00 AM – 2:00 PM",
+    "venue": "Online",
+    "mode": "Online",
+    "banner": "https://placehold.co/1200x400/0ea5e9/fff?text=DevOps+Workshop"
+  },
+  {
+    "id": "5",
+    "title": "24-Hour Code Sprint",
+    "type": "Hackathon",
+    "description": "Short-form hackathon focused on open-source contributions and quick prototypes. Perfect for first-time hackers.",
+    "date": "Apr 5, 2025",
+    "time": "12:00 PM – 12:00 PM (next day)",
+    "venue": "Online",
+    "mode": "Online",
+    "banner": "https://placehold.co/1200x400/8b5cf6/fff?text=Code+Sprint"
+  },
+  {
+    "id": "6",
+    "title": "Career in Software Engineering",
+    "type": "Tech Talk",
+    "description": "Panel discussion with industry professionals on internships, interviews, and transitioning from college to industry.",
+    "date": "Apr 15, 2025",
+    "time": "4:00 PM – 6:00 PM",
+    "venue": "Conference Room B",
+    "mode": "In-person",
+    "banner": "https://placehold.co/1200x400/6366f1/fff?text=Career+Tech+Talk"
+  },
+  {
+    "id": "7",
+    "title": "d",
+    "type": "Tech Talk",
+    "description": "f",
+    "date": "dd",
+    "time": "d",
+    "venue": "d",
+    "mode": "In-person",
+    "banner": ""
+  }
+]
