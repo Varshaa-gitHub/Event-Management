@@ -25,5 +25,38 @@
     "email": "swarga@gmail.com",
     "phone": "9876543210",
     "createdAt": "2026-05-17T13:45:00.181Z"
+  },
+  {
+    "id": "4",
+    "eventId": "9",
+    "eventTitle": "Dance Workshop",
+    "name": "Swarga",
+    "email": "swarga@gmail.com",
+    "phone": "8976543210",
+    "attended": true,
+    "attendanceApproved": true,
+    "createdAt": "2026-05-17T14:39:15.794Z"
+  },
+  {
+    "id": "5",
+    "eventId": "9",
+    "eventTitle": "Dance Workshop",
+    "name": "Harini",
+    "email": "harini@gmail.com",
+    "phone": "1234567890",
+    "attended": true,
+    "attendanceApproved": false,
+    "createdAt": "2026-05-17T14:43:21.983Z"
+  },
+  {
+    "id": "6",
+    "eventId": "9",
+    "eventTitle": "Dance Workshop",
+    "name": "Varshaa M",
+    "email": "varshaa@gmail.com",
+    "phone": "4564535345",
+    "attended": false,
+    "attendanceApproved": false,
+    "createdAt": "2026-05-17T14:45:15.847Z"
   }
 ]

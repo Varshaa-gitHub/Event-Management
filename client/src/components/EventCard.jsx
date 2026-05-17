@@ -34,6 +34,11 @@ export default function EventCard({ event }) {
         <p className="mt-1 line-clamp-2 text-sm text-gray-500 dark:text-gray-400">
           {event.description}
         </p>
+        {event.slotsTotal > 0 && (
+          <p className={`mt-2 text-xs font-medium ${event.slotsFull ? 'text-red-600' : 'text-primary-600'}`}>
+            {event.slotsFilled}/{event.slotsTotal} slots{event.slotsFull ? ' · Full' : ''}
+          </p>
+        )}
         <div className="mt-4 flex items-center gap-3 text-sm text-gray-500 dark:text-gray-400">
           <span className="flex items-center gap-1">
             <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

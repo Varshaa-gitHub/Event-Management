@@ -38,5 +38,29 @@
     "passwordHash": "2a8610aefdd0028c6bf074dd18721c0ef8bc43241cc7a653d7aedf2036bdf6b3",
     "role": "member",
     "createdAt": "2026-05-17T13:40:41.604Z"
+  },
+  {
+    "id": "6",
+    "name": "Harini",
+    "email": "harini@gmail.com",
+    "passwordHash": "d26301a51a43c8d28422ccde8772f40cd9840047f9fd43aea32c005ee2d37a1e",
+    "role": "member",
+    "createdAt": "2026-05-17T14:42:38.338Z"
+  },
+  {
+    "id": "7",
+    "name": "Varshaa M",
+    "email": "varshaa@gmail.com",
+    "passwordHash": "5433c18cffbfa0c9d5416d25b6ff8d0e2c21d21c8b209e4271c8da24e0e6ea2f",
+    "role": "member",
+    "createdAt": "2026-05-17T14:44:51.668Z"
+  },
+  {
+    "id": "8",
+    "name": "Elena",
+    "email": "elena@gmail.com",
+    "passwordHash": "21ab1fd4a4dc7c8ad590c704e9552323a43e4090d8909726e4dc78f0b2a2aaa1",
+    "role": "member",
+    "createdAt": "2026-05-17T14:46:21.896Z"
   }
 ]

@@ -13,6 +13,7 @@ import EventForm from './pages/EventForm'
 import Dashboard from './pages/Dashboard'
 import Login from './pages/Login'
 import Signup from './pages/Signup'
+import Certificate from './pages/Certificate'
 
 export default function App() {
   return (
@@ -31,6 +32,7 @@ export default function App() {
                 <Route path="/events/new" element={<ProtectedRoute adminOnly><EventForm /></ProtectedRoute>} />
                 <Route path="/events/:id" element={<EventDetails />} />
                 <Route path="/events/:id/edit" element={<ProtectedRoute adminOnly><EventForm /></ProtectedRoute>} />
+                <Route path="/certificate/:regId" element={<ProtectedRoute><Certificate /></ProtectedRoute>} />
               </Routes>
             </div>
             <Footer />

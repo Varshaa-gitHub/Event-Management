@@ -75,5 +75,39 @@
     "venue": "d",
     "mode": "In-person",
     "banner": ""
+  },
+  {
+    "id": "8",
+    "title": "Aarohanam",
+    "type": "Workshop",
+    "description": "Workshop for Singing.",
+    "date": "May 28, 2026",
+    "time": "11:00 AM – 5:00 PM",
+    "venue": "Angadi ",
+    "mode": "In-person",
+    "banner": "",
+    "requirements": "Paper , Music books ",
+    "maxSlots": 20,
+    "startAt": "2026-05-28T05:30:00.000Z",
+    "endAt": "2026-05-28T11:30:00.000Z",
+    "spocName": "Varshaa",
+    "spocContact": "1234567890"
+  },
+  {
+    "id": "9",
+    "title": "Dance Workshop",
+    "type": "Workshop",
+    "description": "",
+    "date": "May 19, 2026",
+    "time": "12:00 PM – 4:00 PM",
+    "venue": "Angadi",
+    "mode": "In-person",
+    "banner": "",
+    "requirements": "Track attire",
+    "maxSlots": 3,
+    "startAt": "2026-05-19T06:30:00.000Z",
+    "endAt": "2026-05-19T10:30:00.000Z",
+    "spocName": "Shwetha",
+    "spocContact": "1234567890"
   }
 ]

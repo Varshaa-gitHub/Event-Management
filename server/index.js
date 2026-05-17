@@ -103,6 +103,66 @@ function requireAdmin(req, res, next) {
   next()
 }
 
+function countRegsForEvent(regs, eventId) {
+  return regs.filter((r) => String(r.eventId) === String(eventId)).length
+}
+
+function enrichEvent(event, regs) {
+  const filled = countRegsForEvent(regs, event.id)
+  const maxSlots = Number(event.maxSlots) || 0
+  const slotsFull = maxSlots > 0 && filled >= maxSlots
+  return {
+    ...event,
+    slotsFilled: filled,
+    slotsTotal: maxSlots,
+    slotsFull,
+    registrationCount: filled,
+  }
+}
+
+function checkVenueClash(events, venue, startAt, endAt, excludeId = null) {
+  const v = (venue || '').trim().toLowerCase()
+  if (!v || !startAt || !endAt) return null
+  const start = new Date(startAt).getTime()
+  const end = new Date(endAt).getTime()
+  if (Number.isNaN(start) || Number.isNaN(end) || end <= start) {
+    return { error: 'End time must be after start time' }
+  }
+  for (const e of events) {
+    if (excludeId && String(e.id) === String(excludeId)) continue
+    if ((e.venue || '').trim().toLowerCase() !== v) continue
+    if (!e.startAt || !e.endAt) continue
+    const es = new Date(e.startAt).getTime()
+    const ee = new Date(e.endAt).getTime()
+    if (start < ee && end > es) {
+      return {
+        error: `This venue is already booked at that time for "${e.title}" (${e.date || ''} ${e.time || ''}).`,
+        conflictingEvent: { id: e.id, title: e.title },
+      }
+    }
+  }
+  return null
+}
+
+function eventFieldsFromBody(body, existing = {}) {
+  return {
+    title: body.title ?? existing.title ?? 'Untitled Event',
+    type: body.type ?? existing.type ?? 'Tech Talk',
+    description: body.description ?? existing.description ?? '',
+    date: body.date ?? existing.date ?? '',
+    time: body.time ?? existing.time ?? '',
+    venue: body.venue ?? existing.venue ?? '',
+    mode: body.mode ?? existing.mode ?? 'In-person',
+    banner: body.banner ?? existing.banner ?? '',
+    requirements: body.requirements ?? existing.requirements ?? '',
+    maxSlots: Math.max(0, Number(body.maxSlots ?? existing.maxSlots ?? 0) || 0),
+    startAt: body.startAt ?? existing.startAt ?? '',
+    endAt: body.endAt ?? existing.endAt ?? '',
+    spocName: body.spocName ?? existing.spocName ?? '',
+    spocContact: body.spocContact ?? existing.spocContact ?? '',
+  }
+}
+
 // ——— Health ———
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', message: 'SE Event Management API' })
@@ -148,34 +208,29 @@ app.post('/api/auth/login', (req, res) => {
 // ——— Events CRUD ———
 app.get('/api/events', (req, res) => {
   const events = loadEvents()
-  res.json({ events })
+  const regs = loadRegistrations()
+  res.json({ events: events.map((e) => enrichEvent(e, regs)) })
 })
 
 app.get('/api/events/:id', (req, res) => {
   const events = loadEvents()
   const event = events.find((e) => String(e.id) === String(req.params.id))
   if (!event) return res.status(404).json({ error: 'Event not found' })
-  res.json(event)
+  const regs = loadRegistrations()
+  res.json(enrichEvent(event, regs))
 })
 
 app.post('/api/events', requireAdmin, (req, res) => {
   const events = loadEvents()
   const body = req.body || {}
+  const fields = eventFieldsFromBody(body)
+  const clash = checkVenueClash(events, fields.venue, fields.startAt, fields.endAt)
+  if (clash) return res.status(409).json(clash)
   const maxId = events.reduce((acc, e) => Math.max(acc, Number(e.id) || 0), 0)
-  const newEvent = {
-    id: String(maxId + 1),
-    title: body.title || 'Untitled Event',
-    type: body.type || 'Tech Talk',
-    description: body.description || '',
-    date: body.date || '',
-    time: body.time || '',
-    venue: body.venue || '',
-    mode: body.mode || 'In-person',
-    banner: body.banner || '',
-  }
+  const newEvent = { id: String(maxId + 1), ...fields }
   events.push(newEvent)
   saveEvents(events)
-  res.status(201).json(newEvent)
+  res.status(201).json(enrichEvent(newEvent, loadRegistrations()))
 })
 
 app.put('/api/events/:id', requireAdmin, (req, res) => {
@@ -183,20 +238,13 @@ app.put('/api/events/:id', requireAdmin, (req, res) => {
   const idx = events.findIndex((e) => String(e.id) === String(req.params.id))
   if (idx === -1) return res.status(404).json({ error: 'Event not found' })
   const body = req.body || {}
-  const updated = {
-    ...events[idx],
-    title: body.title ?? events[idx].title,
-    type: body.type ?? events[idx].type,
-    description: body.description ?? events[idx].description,
-    date: body.date ?? events[idx].date,
-    time: body.time ?? events[idx].time,
-    venue: body.venue ?? events[idx].venue,
-    mode: body.mode ?? events[idx].mode,
-    banner: body.banner ?? events[idx].banner,
-  }
+  const fields = eventFieldsFromBody(body, events[idx])
+  const clash = checkVenueClash(events, fields.venue, fields.startAt, fields.endAt, req.params.id)
+  if (clash) return res.status(409).json(clash)
+  const updated = { ...events[idx], ...fields }
   events[idx] = updated
   saveEvents(events)
-  res.json(updated)
+  res.json(enrichEvent(updated, loadRegistrations()))
 })
 
 app.delete('/api/events/:id', requireAdmin, (req, res) => {
@@ -223,9 +271,17 @@ app.post('/api/events/:id/registrations', (req, res) => {
   if (!event) return res.status(404).json({ error: 'Event not found' })
   const body = req.body || {}
   const name = (body.name || '').trim()
-  const email = (body.email || '').trim()
+  const email = (body.email || '').trim().toLowerCase()
   if (!name || !email) return res.status(400).json({ error: 'Name and email are required' })
   const regs = loadRegistrations()
+  const filled = countRegsForEvent(regs, req.params.id)
+  const maxSlots = Number(event.maxSlots) || 0
+  if (maxSlots > 0 && filled >= maxSlots) {
+    return res.status(400).json({ error: 'All slots are filled. Registration is closed for this event.' })
+  }
+  if (regs.some((r) => String(r.eventId) === String(req.params.id) && r.email.toLowerCase() === email)) {
+    return res.status(400).json({ error: 'You are already registered for this event with this email.' })
+  }
   const maxId = regs.reduce((acc, r) => Math.max(acc, Number(r.id) || 0), 0)
   const newReg = {
     id: String(maxId + 1),
@@ -234,11 +290,34 @@ app.post('/api/events/:id/registrations', (req, res) => {
     name,
     email,
     phone: (body.phone || '').trim() || undefined,
+    attended: false,
+    attendanceApproved: false,
     createdAt: new Date().toISOString(),
   }
   regs.push(newReg)
   saveRegistrations(regs)
   res.status(201).json(newReg)
+})
+
+app.get('/api/registrations/:id', (req, res) => {
+  const regs = loadRegistrations()
+  const reg = regs.find((r) => String(r.id) === String(req.params.id))
+  if (!reg) return res.status(404).json({ error: 'Registration not found' })
+  res.json(reg)
+})
+
+app.patch('/api/registrations/:id', requireAdmin, (req, res) => {
+  const regs = loadRegistrations()
+  const idx = regs.findIndex((r) => String(r.id) === String(req.params.id))
+  if (idx === -1) return res.status(404).json({ error: 'Registration not found' })
+  const body = req.body || {}
+  if (body.attended !== undefined) regs[idx].attended = Boolean(body.attended)
+  if (body.attendanceApproved !== undefined) {
+    regs[idx].attendanceApproved = Boolean(body.attendanceApproved)
+    if (regs[idx].attendanceApproved && !regs[idx].attended) regs[idx].attended = true
+  }
+  saveRegistrations(regs)
+  res.json(regs[idx])
 })
 
 app.delete('/api/registrations/:id', (req, res) => {
@@ -249,7 +328,42 @@ app.delete('/api/registrations/:id', (req, res) => {
   res.status(204).send()
 })
 
+// ——— Admin analytics & dashboard data ———
+app.get('/api/admin/analytics', requireAdmin, (req, res) => {
+  const events = loadEvents()
+  const regs = loadRegistrations()
+  const eventStats = events.map((e) => {
+    const enriched = enrichEvent(e, regs)
+    return {
+      id: e.id,
+      title: e.title,
+      date: e.date,
+      venue: e.venue,
+      registrationCount: enriched.registrationCount,
+      slotsFilled: enriched.slotsFilled,
+      slotsTotal: enriched.slotsTotal,
+      slotsFull: enriched.slotsFull,
+      spocName: e.spocName || '',
+      spocContact: e.spocContact || '',
+    }
+  })
+  const fullSlotEvents = eventStats.filter((e) => e.slotsFull)
+  res.json({
+    totalEvents: events.length,
+    totalRegistrations: regs.length,
+    eventStats,
+    fullSlotEvents,
+    spocContacts: events
+      .filter((e) => e.spocName || e.spocContact)
+      .map((e) => ({
+        eventId: e.id,
+        eventTitle: e.title,
+        spocName: e.spocName || '—',
+        spocContact: e.spocContact || '—',
+      })),
+  })
+})
+
 app.listen(PORT, () => {
   console.log(`Server running at http://localhost:${PORT}`)
-  console.log('API: events CRUD, /api/events/:id/registrations, /api/registrations')
 })
